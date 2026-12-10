@@ -186,6 +186,15 @@ class UsuarioForm(forms.Form):
         label="chat de Telegram", max_length=50, required=False,
         help_text="Opcional: se usa para enviar notificaciones por Telegram.",
     )
+    # Solo cuentas de administración. Los conductores se dan de baja desde su
+    # propia pantalla, que también desactiva su acceso (R20).
+    activo = forms.BooleanField(
+        label="activo", required=False, initial=True,
+        help_text=(
+            "Desmárcalo cuando la persona se retire o renuncie: no podrá entrar, "
+            "pero su historial se conserva."
+        ),
+    )
     password1 = forms.CharField(
         label="contraseña", widget=forms.PasswordInput, required=False,
         help_text="Mínimo 10 caracteres. Al editar, déjala vacía para no cambiarla.",
@@ -209,6 +218,7 @@ class UsuarioForm(forms.Form):
         self.fields["telefono"].initial = usuario.telefono
         self.fields["rol"].initial = usuario.rol
         self.fields["telegram_chat_id"].initial = usuario.telegram_chat_id
+        self.fields["activo"].initial = usuario.is_active
 
     def clean_documento(self):
         documento = self.cleaned_data["documento"].strip()
@@ -247,6 +257,27 @@ class UsuarioForm(forms.Form):
                 validate_password(clave1)
             except ValidationError as error:
                 self.add_error("password1", error)
+        # Guardas de la cuenta: nadie puede quedarse fuera por su propia mano
+        # y el sistema nunca puede quedar sin superadministrador activo.
+        if self.usuario is not None:
+            activo = datos.get("activo", True)
+            rol = datos.get("rol")
+            es_uno_mismo = bool(self.actor and self.usuario.pk == self.actor.pk)
+            if es_uno_mismo and not activo:
+                self.add_error("activo", "No puedes desactivar tu propia cuenta.")
+            elif (
+                self.usuario.rol == Usuario.Rol.SUPERADMIN
+                and self.usuario.is_active
+                and (not activo or rol != Usuario.Rol.SUPERADMIN)
+            ):
+                otros = Usuario.objects.filter(
+                    rol=Usuario.Rol.SUPERADMIN, is_active=True
+                ).exclude(pk=self.usuario.pk)
+                if not otros.exists():
+                    self.add_error(
+                        "activo",
+                        "Debe quedar al menos un superadministrador activo.",
+                    )
         return datos
 
     @transaction.atomic
@@ -262,6 +293,7 @@ class UsuarioForm(forms.Form):
                 telefono=datos["telefono"],
                 rol=datos["rol"],
                 telegram_chat_id=datos["telegram_chat_id"],
+                is_active=datos["activo"],
             )
         usuario = self.usuario
         usuario.documento = datos["documento"]
@@ -271,6 +303,7 @@ class UsuarioForm(forms.Form):
         usuario.telefono = datos["telefono"]
         usuario.rol = datos["rol"]
         usuario.telegram_chat_id = datos["telegram_chat_id"]
+        usuario.is_active = datos["activo"]
         usuario.save()
         if datos.get("password1"):
             usuario.set_password(datos["password1"])

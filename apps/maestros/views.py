@@ -10,6 +10,7 @@ Permisos según el contrato (§5.2 y §5.3):
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -260,6 +261,7 @@ class ConductorBajaView(SoloSuperadminMixin, FormView):
         )
         return contexto
 
+    @transaction.atomic
     def form_valid(self, form):
         conductor = self.get_conductor()
         if not conductor.activo:
@@ -270,6 +272,10 @@ class ConductorBajaView(SoloSuperadminMixin, FormView):
         conductor.motivo_baja = form.cleaned_data["motivo_baja"]
         conductor.full_clean()
         conductor.save()
+        # La baja también cierra el acceso: su cuenta deja de poder entrar.
+        usuario = conductor.usuario
+        usuario.is_active = False
+        usuario.save(update_fields=["is_active"])
         messages.success(self.request, f"{conductor} quedó dado de baja.")
         return redirect("conductores")
 

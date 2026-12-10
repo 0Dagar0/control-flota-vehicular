@@ -703,6 +703,21 @@ paso10() {
      - https://<dominio-asistencia>/ pide usuario y clave
      - el candado del navegador muestra certificado valido
 
+   CUENTAS DE ACCESO (la base nueva nace sin usuarios):
+     El instalador NO crea contraseñas: se escriben por teclado, dos veces,
+     sin quedar en el historial. Ejecuta una vez por cuenta:
+
+       sudo -H -u $USUARIO_FLOTA bash -lc \\
+         "cd '$RUTA_APP' && .venv/bin/python manage.py crear_cuentas_iniciales \\
+          --documento CEDULA --nombres Ana --apellidos Rojas \\
+          --email ana@ejemplo.com --rol superadmin"
+
+     --rol superadmin  -> superadministrador (todo el sistema)
+     --rol admin       -> administrador (operacion diaria, sin maestros)
+
+     El comando es idempotente: si la cedula ya existe, no cambia nada.
+     Se necesitan 2 superadministradores y 1 administrador como minimo.
+
    Si algo falla:
      journalctl -u miflota -n 30
      journalctl -u asistencia -n 30
