@@ -345,6 +345,10 @@ powershell -ExecutionPolicy Bypass -File scripts\registrar_tareas_notificaciones
 ```
 
 Para revisarlas: `Get-ScheduledTask -TaskName 'MiFlota-*' | Select TaskName,State`.
-En producción, un `cron` equivalente. Los parámetros se ajustan en el `.env` con
+Las tres están **ocultas** (`Hidden=True`) y se lanzan con `wscript.exe` +
+`scripts\ejecutar_tarea_sin_ventana.vbs` desde el 29/11: marcar solo `Hidden` no basta en
+Windows 11 y `pythonw.exe` rompe Django. Si ves esa ventana en otro equipo, ejecuta
+`scripts\ocultar_tareas_notificaciones.ps1` (explicado en su LEEME). En producción, un
+temporizador `systemd` equivalente. Los parámetros se ajustan en el `.env` con
 `NOTIFICACIONES_INTENTOS`, `NOTIFICACIONES_ESPERA` y
 `NOTIFICACIONES_ESCALAMIENTO_MINUTOS`.

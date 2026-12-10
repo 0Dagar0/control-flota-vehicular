@@ -1,0 +1,10 @@
+[Unit]
+Description=Mi Flota - resumen diario a las 07:00 de Colombia
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 America/Bogota
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

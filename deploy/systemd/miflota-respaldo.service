@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo diario de las bases de Mi Flota y asistencia
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/miflota/App/deploy/scripts/respaldo.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

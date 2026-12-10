@@ -1,0 +1,23 @@
+# Control de asistencia: programa Python con servidor http.server propio.
+# Escucha solo en 127.0.0.1:8050; Caddy publica con HTTPS y clave de acceso.
+[Unit]
+Description=Control de asistencia - Huevos El Granjero
+After=network.target
+
+[Service]
+Type=simple
+User=asistencia
+Group=asistencia
+WorkingDirectory=/opt/asistencia/programa
+Environment=HOST=127.0.0.1
+Environment=PORT=8050
+Environment=NO_BROWSER=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/asistencia/venv/bin/python /opt/asistencia/programa/app.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

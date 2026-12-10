@@ -1,0 +1,9 @@
+[Unit]
+Description=Actualiza la IP publica de los subdominios en DuckDNS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/duckdns/duckdns.env
+ExecStart=/opt/miflota/App/deploy/scripts/duckdns.sh

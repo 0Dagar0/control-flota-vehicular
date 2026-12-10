@@ -1,21 +1,23 @@
 # Despliegue de la v1.0 (24/7)
 
-Estado: **opción A elegida por el dueño el 25/11/2026**. Dependencias ya instaladas y
-verificadas; falta el dominio y el túnel con nombre.
+Estado: **en curso desde el 5/12/2026**. La opción A (PC + Cloudflare Tunnel) quedó
+**descartada** porque contradice el contrato (prohíbe usar el PC local para producción) y el
+requisito de 24/7 sin depender del PC. El dueño eligió **Oracle Cloud Always Free**, con
+**subdominio gratuito DuckDNS** y región **São Paulo**. El dueño confirmó el 5/12 que ya
+tiene saldo en la tarjeta; falta crear la cuenta.
 
-**Recomendación para hacerlo de la mejor manera:**
-1. Comprar un dominio propio barato (Cloudflare Registrar o Namecheap, unos USD 10/año) y usar
-   `miflota.<tu-dominio>`. Es estable, profesional y evita depender de una URL aleatoria.
-2. Crear un **túnel con nombre** de Cloudflare (no el túnel rápido): el túnel rápido cambia de
-   dirección cada vez que se reinicia y solo sirve para una primera prueba.
-3. Activar **Cloudflare Access** con correo o PIN para que, además del login de Django, haya
-   una segunda barrera antes de llegar al sitio.
-4. Configurar el PC para que **no entre en suspensión** y, si es posible, con UPS: el 24/7
-   depende de esa máquina.
-5. Programar copias diarias de PostgreSQL (o copiar el archivo de la base a la USB `F:`).
+Paso previo (5/12/2026): confirmar con el banco que la Visa débito permite compras
+internacionales, tener **~COP 20.000 disponibles** para la autorización temporal de ~USD 1 y
+averiguar si la verificación 3DS usa PIN o código SMS. **No asumir que funciona «sin PIN»**.
 
-El `chat_id` del superadministrador ya quedó guardado en la base real; la enseñanza de las dos
-vías queda pendiente (#41) a petición del dueño.
+ Lo ya instalado (`waitress`, `whitenoise`, ajustes HTTPS y `collectstatic`) se aprovecha igual en
+el VPS. El `chat_id` del superadministrador quedó guardado en la base real; la enseñanza de las dos
+vías sigue pendiente (#41).
+
+**Corrección del 29/11:** el límite Always Free ARM es **2 OCPU / 12 GB** (Oracle lo redujo en
+2026). No hace falta comprar dominio: el HTTPS con Let's Encrypt exige un nombre, y un subdominio
+gratuito de DuckDNS lo proporciona. El correo SMTP y PostgreSQL **no** necesitan dominio; la base
+de datos no se expone a Internet.
 
 ## 1. Prueba previa (ya completada)
 
@@ -33,49 +35,36 @@ se pueden silenciar (R15), así que seguirán intentando los 4 canales.
 
 ## 2. Qué significa 24/7
 
-El programa debe ejecutarse en una máquina que esté siempre encendida. En este PC las tareas
-`MiFlota-*` funcionan, pero se detienen si apagas la computadora. Hay tres caminos:
+El programa debe ejecutarse en una máquina que esté siempre encendida. Las tareas `MiFlota-*`
+de este PC funcionan, pero **se detienen al apagar la computadora** y están prohibidas para
+producción por el contrato. Por eso el destino es un VPS en la nube.
 
-| Opción | Descripción | Ideal cuando |
+| Opción | Descripción | Estado |
 |---|---|---|
-| **A (recomendada para empezar)** | El PC sigue ejecutando el programa; un túnel de Cloudflare le da HTTPS y una dirección pública sin abrir puertos | Quieres arrancar hoy sin alquilar servidor y aceptas que el PC esté encendido |
-| **B** | Servidor pequeño alquilado (VPS) con Python, PostgreSQL y nginx | Quieres disponibilidad real 24/7 y control total |
-| **C** | Plataforma administrada (Render/Railway) | No quieres administrar sistema, aceptas pagar mensualidad |
+| ~~A: PC + Cloudflare Tunnel~~ | El PC sigue ejecutando el programa con un túnel HTTPS | **Descartada el 29/11** |
+| **B: VPS Oracle Cloud Always Free** | Servidor ARM en la nube, 2 OCPU / 12 GB, USD 0/mes | **Elegida por el dueño** |
+| B alternativo: Hetzner CX22 | VPS pagado, ~USD 4,5/mes | Plan de respaldo si la tarjeta no sirve |
 
-## 3. Plan para la opción A (PC + Cloudflare Tunnel)
+## 3. Plan para la opción B (Oracle + DuckDNS)
 
-1. **Servidor de aplicación.** Instalar en el entorno virtual:
-   - `waitress` (servidor WSGI para producción, reemplaza a `runserver`).
-   - `whitenoise` (sirve CSS, JS, `sw.js` y el manifiesto sin nginx).
-   Arranque: `waitress-serve --host=127.0.0.1 --port=8000 config.wsgi:application`.
-
-2. **Dominio y túnel.**
-   - Crear cuenta en Cloudflare y añadir un dominio.
-   - Instalar `cloudflared` y crear un túnel: `cloudflared tunnel create miflota`.
-   - Configurar `config.yml` con `ingress` → `http://127.0.0.1:8000`.
-   - Crear el registro DNS CNAME que Cloudflare indica.
-   - Ejecutar el túnel como servicio de Windows para que arranque solo.
-
-3. **Seguridad Django.**
-   - `DEBUG=False` en el `.env` del servidor.
-   - `ALLOWED_HOSTS` con el dominio del túnel.
-   - `CSRF_TRUSTED_ORIGINS` con `https://<dominio>`.
-   - `SECRET_KEY` propia, creada en el servidor. **No copiar el `.env` de este PC.**
-
-4. **Archivos estáticos.** `python manage.py collectstatic` y activar WhiteNoise en
-   `MIDDLEWARE` y `STATIC_ROOT`.
-
-5. **Base de datos.** PostgreSQL 18 ya está en este PC; si el programa sigue aquí no hay que
-   moverla. Solo verificar backups automáticos.
-
-6. **Tareas.** Registrar de nuevo las tres tareas `MiFlota-*` con el script
-   `scripts\registrar_tareas_notificaciones.ps1`; en este PC ya están listas.
-
-7. **Verificación final.**
-   - Abrir `https://<dominio>/` y entrar con el superusuario.
-   - Revisar `/notificaciones/`.
-   - Enviar `manage.py comprobar_correo` y `manage.py comprobar_telegram --sin-envio`.
-   - Desde el celular, abrir el sitio, ir a preferencias y activar Web Push.
+1. **Cuenta y tarjeta.** Verificar con el banco que la Visa débito funciona sin PIN y con compras
+   internacionales; tener ~COP 20.000 disponibles. Oracle aplica una autorización temporal de
+   ~USD 1 que el banco devuelve en 3 a 5 días (no es un cargo).
+2. **Región:** São Paulo. Es la «home region» y no se puede cambiar después.
+3. **Instancia:** Ubuntu 24.04 ARM, forma VM.Standard.A1.Flex con 2 OCPU / 12 GB y disco de 50 GB.
+   Si aparece «Out of capacity», reintentar o elegir otra región.
+4. **Red:** abrir los puertos 80 y 443 **tanto** en la Security List de Oracle **como** en el
+   cortafuegos del sistema. Reservar la IP pública.
+5. **Aplicación:** Python 3.14, PostgreSQL 18, entorno virtual con `requirements.txt`, `.env`
+   nuevo con secretos propios (no copiar el de este PC) y `collectstatic`.
+6. **HTTPS:** subdominio `miflota.duckdns.org` apuntando a la IP y Caddy como proxy inverso con
+   certificado Let's Encrypt automático.
+7. **Procesos:** servicio `systemd` para `waitress` y tres temporizadores `systemd` (cola cada
+   minuto, resumen 07:00, inspecciones 12:00).
+8. **Respaldo:** `pg_dump` diario a las 2:00 AM hacia Cloudflare R2 o Backblaze B2 (S3-compatible,
+   gratis hasta 10 GB) y prueba de restauración, como exige el contrato.
+9. **Verificación:** abrir `https://miflota.duckdns.org/`, revisar `/notificaciones/`, enviar
+   correo y Telegram de prueba y activar Web Push desde el celular.
 
 ## 4. Dependencias instaladas y verificadas
 
@@ -92,8 +81,11 @@ con `waitress-serve --host=127.0.0.1 --port=8020 config.wsgi:application`: HTTP 
 
 ## 5. Estado de las decisiones
 
-1. ✅ Opción A elegida por el dueño.
-2. ✅ Instalación de `waitress` y `whitenoise` autorizada y ejecutada.
+1. ✅ Opción A **descartada** el 29/11; destino: VPS Oracle Always Free en São Paulo.
+2. ✅ Instalación de `waitress` y `whitenoise` autorizada y ejecutada (se aprovecha en el VPS).
 3. ✅ `chat_id` guardado en la base real; la enseñanza sigue pospuesta (#41).
-4. ⏳ Falta: crear cuenta de Cloudflare, elegir/comprar dominio y crear el túnel con nombre.
-5. ⏳ Falta: decidir si se activa Cloudflare Access (recomendado) y configurar el PC sin suspensión.
+4. ✅ Subdominio gratuito DuckDNS en lugar de dominio de pago.
+5. ✅ Tareas `MiFlota-*` sin ventana visible en este PC (`Hidden=True` + lanzador VBS;
+   verificado `LastTaskResult=0` y consola no visible).
+6. ⏳ En pausa: validar la tarjeta con el banco y conseguir ~COP 20.000; luego crear la cuenta.
+7. ⏳ Pendiente en el VPS: instancia, Caddy, temporizadores `systemd`, respaldos y Web Push real.

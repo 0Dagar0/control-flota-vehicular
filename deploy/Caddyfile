@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Caddy: proxy inverso con HTTPS automatico (Let's Encrypt) para los dos
+# programas que conviven en el mismo servidor Oracle.
+#
+# Se copia a /etc/caddy/Caddyfile y se aplica con:
+#   sudo systemctl reload caddy
+#
+# Antes de usarlo, reemplaza estos valores:
+#   correo@ejemplo.com      -> correo real (avisos de Let's Encrypt)
+#   miflota.duckdns.org     -> primer subdominio de DuckDNS
+#   asistencia.duckdns.org  -> segundo subdominio de DuckDNS
+#   USUARIO_ASISTENCIA      -> usuario para entrar al programa de asistencia
+#   HASH_DE_LA_CLAVE        -> resultado de: caddy hash-password
+# ---------------------------------------------------------------------------
+{
+	email correo@ejemplo.com
+}
+
+# --- Control de flota (Django atendido por waitress en 127.0.0.1:8020) ---
+miflota.duckdns.org {
+	encode zstd gzip
+
+	# Archivos subidos (fotos, documentos). Con DEBUG=False Django no los sirve,
+	# asi que los entrega Caddy directamente desde el disco.
+	handle /media/* {
+		root * /opt/miflota/App
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8020
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# --- Control de asistencia (programa sin login propio) ---
+# Como la aplicacion no tiene autenticacion, la proteccion se pone aqui con
+# usuario y clave. Generar el hash con: caddy hash-password
+asistencia.duckdns.org {
+	encode zstd gzip
+
+	basic_auth {
+		USUARIO_ASISTENCIA HASH_DE_LA_CLAVE
+	}
+
+	reverse_proxy 127.0.0.1:8050
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

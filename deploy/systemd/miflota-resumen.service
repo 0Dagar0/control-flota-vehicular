@@ -1,0 +1,12 @@
+# Resumen diario de documentos y mantenimientos (07:00 hora de Colombia).
+[Unit]
+Description=Mi Flota - resumen diario
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=miflota
+Group=miflota
+WorkingDirectory=/opt/miflota/App
+EnvironmentFile=/opt/miflota/App/.env
+ExecStart=/opt/miflota/App/.venv/bin/python /opt/miflota/App/manage.py enviar_notificaciones --resumen

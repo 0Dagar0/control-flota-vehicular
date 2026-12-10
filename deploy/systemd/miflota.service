@@ -1,0 +1,23 @@
+# Control de flota: Django atendido por waitress en el puerto local 8020.
+# Caddy es el unico que habla con Internet (80/443); waitress escucha solo en
+# 127.0.0.1, asi que la aplicacion no queda expuesta directamente.
+[Unit]
+Description=Mi Flota - Django con waitress
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=miflota
+Group=miflota
+WorkingDirectory=/opt/miflota/App
+EnvironmentFile=/opt/miflota/App/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/miflota/App/.venv/bin/waitress-serve --host=127.0.0.1 --port=8020 config.wsgi:application
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

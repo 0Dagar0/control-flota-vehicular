@@ -1,0 +1,10 @@
+[Unit]
+Description=Mi Flota - inspecciones pendientes a las 12:00 de Colombia
+
+[Timer]
+OnCalendar=*-*-* 12:00:00 America/Bogota
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

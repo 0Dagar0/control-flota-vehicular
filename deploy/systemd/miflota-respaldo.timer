@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo diario a las 02:00 de Colombia
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 America/Bogota
+AccuracySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
