@@ -13,14 +13,14 @@
     {% csrf_token %}
     <div class="login-marca" aria-hidden="true">MF</div>
     <h1>Mi Flota</h1>
-    <p class="sub">Control vehicular · ingresa con tu cédula</p>
+    <p class="sub">Control vehicular · ingresa con tu cédula o usuario</p>
 
     {% if form.errors %}
       <div class="aviso aviso-error">Cédula o contraseña incorrecta.</div>
     {% endif %}
 
     <div class="campo">
-      <label for="id_username">Cédula</label>
+      <label for="id_username">Cédula o usuario</label>
       <input type="text" name="username" id="id_username" autocomplete="username" autofocus required>
     </div>
     <div class="campo">

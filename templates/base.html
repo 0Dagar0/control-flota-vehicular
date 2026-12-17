@@ -55,6 +55,7 @@
       {% if user.is_authenticated %}
         <strong>{{ user.get_full_name|default:user.documento }}</strong>
         {{ user.get_rol_display }}
+        <a class="boton boton-secundario" href="{% url 'password_change' %}" style="margin-top:10px">Cambiar contraseña</a>
         <form method="post" action="{% url 'logout' %}" style="margin-top:10px">
           {% csrf_token %}
           <button type="submit" class="boton boton-secundario">Cerrar sesión</button>

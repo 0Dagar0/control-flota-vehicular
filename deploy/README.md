@@ -1,7 +1,8 @@
-# Despliegue en el servidor Oracle
+# Despliegue en un VPS Ubuntu 24.04 (Oracle u OVH)
 
-Archivos de configuración listos para el servidor Ubuntu 24.04 ARM (Oracle
-Always Free, región São Paulo). Complementa a `docs/DESPLIEGUE.md`.
+Archivos de configuración listos para un servidor Ubuntu 24.04 (originalmente
+probados para Oracle Always Free ARM; sirven para cualquier VPS Ubuntu 24.04,
+incluido OVHcloud VPS-2 2027 en x86_64). Complementa a `docs/DESPLIEGUE.md`.
 
 ## Qué hay en esta carpeta
 

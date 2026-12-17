@@ -4,11 +4,11 @@ Sistema de control de flota para el transporte de huevos: inspecciones
 preoperacionales, novedades, documentos, mantenimiento y hoja de vida por placa.
 
 Proyecto en construcción por versiones. Estado actual: **v1.1 (mantenimientos e
-incidentes)** publicada en `origin/master`, más la **galería de fotos**, el **correo
-SMTP**, el **bot de Telegram** y las **claves VAPID** listos para la v1.0, con
-**238 pruebas en verde**. El backend de la **v1.0 (notificaciones)** está
-**publicado en `origin/master` = `915434e`** y el encargo 05 de diseño quedó ejecutado;
-falta el despliegue con HTTPS para que Web Push funcione fuera del PC y la revisión
+incidentes)** publicada en `origin/master` (`c44740a`), más la **galería de fotos**,
+el **correo SMTP**, el **bot de Telegram**, las **claves VAPID** y el **backend de
+notificaciones v1.0** listos, con **247 pruebas en verde** (verificado el 16/12/2026).
+`master` local está **4 commits por delante** de `origin/master` (`e037bd0`, sin publicar).
+Falta el despliegue con HTTPS para que Web Push funcione fuera del PC y la revisión
 visual de las maquetas.
 
 ## Requisitos

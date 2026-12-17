@@ -2,9 +2,14 @@
 
 Estado: **en curso desde el 5/12/2026**. La opción A (PC + Cloudflare Tunnel) quedó
 **descartada** porque contradice el contrato (prohíbe usar el PC local para producción) y el
-requisito de 24/7 sin depender del PC. El dueño eligió **Oracle Cloud Always Free**, con
-**subdominio gratuito DuckDNS** y región **São Paulo**. El dueño confirmó el 5/12 que ya
-tiene saldo en la tarjeta; falta crear la cuenta.
+requisito de 24/7 sin depender del PC.
+
+> **Actualización 16/12/2026:** la cuenta de Oracle ya se creó el 6/12 (región São Paulo),
+> pero la instancia ARM sigue sin asignarse por falta de capacidad (`Out of host capacity`,
+> 117 intentos). El 13/12 el dueño decidió **OVHcloud VPS-1 2027**; el 16/12 el VPS-1 apareció
+> **no disponible** en el configurador. Se evalúa **OVHcloud VPS-2 2027** (4 vCore, 8 GB RAM,
+> 75 GB NVMe, desde USD 8,50/mes + IVA) como reemplazo. El plan de Oracle queda como respaldo
+> histórico; el instalador de `deploy/` sirve para cualquier VPS Ubuntu 24.04.
 
 Paso previo (5/12/2026): confirmar con el banco que la Visa débito permite compras
 internacionales, tener **~COP 20.000 disponibles** para la autorización temporal de ~USD 1 y
